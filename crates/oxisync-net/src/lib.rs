@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod bep_stream;
+mod certgen;
 pub mod nat;
 mod relay;
 mod tls;

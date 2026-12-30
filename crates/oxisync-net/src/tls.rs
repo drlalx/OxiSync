@@ -1,5 +1,6 @@
 //! Syncthing mutual-TLS configuration (`ALPN: bep/1.0`) with SHA-256 Device ID pinning.
 
+use std::path::Path;
 use std::sync::Arc;
 
 use oxisync_identity::{DeviceId, extract_first_pem_block};
@@ -63,6 +64,50 @@ impl TlsIdentity {
     #[must_use]
     pub fn clone_key(&self) -> PrivateKeyDer<'static> {
         self.key.clone_key()
+    }
+
+    /// Generates a new self-signed ECDSA P-256 certificate and PKCS#8 private key
+    /// compatible with Syncthing's `cert.pem`/`key.pem` format.
+    ///
+    /// # Errors
+    /// Returns [`NetError`] if key generation, signing, or PEM parsing fails.
+    pub fn generate_self_signed(common_name: &str) -> Result<(String, String, Self), NetError> {
+        let (cert_pem, key_pem) = crate::certgen::generate_self_signed_pem(common_name)?;
+        let identity = Self::from_pem(&cert_pem, &key_pem)?;
+        Ok((cert_pem, key_pem, identity))
+    }
+
+    /// Loads `cert_path` and `key_path` if both exist, otherwise generates a new
+    /// self-signed identity, saves both PEM files (restricting `key_path` to `0600`
+    /// on Unix), and returns the loaded [`TlsIdentity`].
+    ///
+    /// # Errors
+    /// Returns [`NetError`] on I/O, key generation, or PEM parsing failure.
+    pub fn load_or_generate(cert_path: &Path, key_path: &Path) -> Result<Self, NetError> {
+        if cert_path.exists() && key_path.exists() {
+            let cert_pem = std::fs::read_to_string(cert_path)?;
+            let key_pem = std::fs::read_to_string(key_path)?;
+            return Self::from_pem(&cert_pem, &key_pem);
+        }
+        if let Some(parent) = cert_path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
+        }
+        if let Some(parent) = key_path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent)?;
+        }
+        let (cert_pem, key_pem, identity) = Self::generate_self_signed("syncthing")?;
+        std::fs::write(cert_path, cert_pem.as_bytes())?;
+        std::fs::write(key_path, key_pem.as_bytes())?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(key_path, std::fs::Permissions::from_mode(0o600));
+        }
+        Ok(identity)
     }
 }
 

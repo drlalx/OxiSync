@@ -3,6 +3,7 @@ package dev.oxisync.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -17,14 +18,19 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
+
 /**
  * Main Android activity hosting:
- * 1) Syncthing-compatible Web UI (WebView -> 127.0.0.1:8384)
- * 2) Native Status, Run Conditions, and Dual-Storage controls (SAF + MANAGE_EXTERNAL_STORAGE)
+ * 1) Syncthing-compatible Web UI (WebView -> 127.0.0.1:8384, loaded after health check)
+ * 2) Native Status, Run Conditions (persisted in SharedPreferences), and Dual-Storage controls
  * 3) Live Logs viewer
  */
 public class MainActivity extends Activity {
     private static final int REQ_SAF_TREE = 4201;
+    private static final String GUI_URL = "http://127.0.0.1:8384/";
+    private static final String HEALTH_URL = "http://127.0.0.1:8384/rest/noauth/health";
 
     private WebView webView;
     private LinearLayout statusPane;
@@ -58,7 +64,11 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
-        webView.loadUrl("http://127.0.0.1:8384/");
+        webView.loadData(
+                "<html><body style='font-family:sans-serif;padding:24px'><h3>Starting OxiSync daemon…</h3></body></html>",
+                "text/html",
+                "utf-8"
+        );
         root.addView(webView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -87,9 +97,12 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         startSyncService();
+        waitForDaemonAndLoadUi();
     }
 
     private LinearLayout buildStatusPane() {
+        SharedPreferences prefs = getSharedPreferences(OxiSyncService.PREFS_NAME, MODE_PRIVATE);
+
         LinearLayout pane = new LinearLayout(this);
         pane.setOrientation(LinearLayout.VERTICAL);
         pane.setPadding(32, 32, 32, 32);
@@ -104,12 +117,22 @@ public class MainActivity extends Activity {
 
         wifiSwitch = new Switch(this);
         wifiSwitch.setText("Sync only on unmetered Wi-Fi");
-        wifiSwitch.setChecked(true);
+        wifiSwitch.setChecked(prefs.getBoolean(OxiSyncService.PREF_WIFI_ONLY, true));
+        wifiSwitch.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean(OxiSyncService.PREF_WIFI_ONLY, checked).apply();
+            notifyConditionsChanged();
+            updateStorageStatus();
+        });
         pane.addView(wifiSwitch);
 
         chargingSwitch = new Switch(this);
         chargingSwitch.setText("Sync only while charging");
-        chargingSwitch.setChecked(false);
+        chargingSwitch.setChecked(prefs.getBoolean(OxiSyncService.PREF_CHARGING_ONLY, false));
+        chargingSwitch.setOnCheckedChangeListener((b, checked) -> {
+            prefs.edit().putBoolean(OxiSyncService.PREF_CHARGING_ONLY, checked).apply();
+            notifyConditionsChanged();
+            updateStorageStatus();
+        });
         pane.addView(chargingSwitch);
 
         Button btnSaf = new Button(this);
@@ -127,6 +150,7 @@ public class MainActivity extends Activity {
         btnRestart.setOnClickListener(v -> {
             stopService(new Intent(this, OxiSyncService.class));
             startSyncService();
+            waitForDaemonAndLoadUi();
         });
         pane.addView(btnRestart);
 
@@ -146,6 +170,42 @@ public class MainActivity extends Activity {
         } else {
             startService(svc);
         }
+    }
+
+    private void notifyConditionsChanged() {
+        Intent svc = new Intent(this, OxiSyncService.class);
+        svc.setAction(OxiSyncService.ACTION_UPDATE_CONDITIONS);
+        startService(svc);
+    }
+
+    private void waitForDaemonAndLoadUi() {
+        Thread poller = new Thread(() -> {
+            for (int i = 0; i < 40; i++) {
+                HttpURLConnection conn = null;
+                try {
+                    conn = (HttpURLConnection) new URL(HEALTH_URL).openConnection();
+                    conn.setConnectTimeout(400);
+                    conn.setReadTimeout(400);
+                    if (conn.getResponseCode() == 200) {
+                        runOnUiThread(() -> webView.loadUrl(GUI_URL));
+                        return;
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) {
+                        conn.disconnect();
+                    }
+                }
+                try {
+                    Thread.sleep(500L);
+                } catch (InterruptedException ignored) {
+                    return;
+                }
+            }
+            runOnUiThread(() -> webView.loadUrl(GUI_URL));
+        }, "oxisync-health-poller");
+        poller.setDaemon(true);
+        poller.start();
     }
 
     private void updateStorageStatus() {

@@ -5,11 +5,11 @@
 
 #![forbid(unsafe_code)]
 
-use std::net::SocketAddr;
+mod daemon;
+
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use oxisync_api::{ApiState, build_router};
 use oxisync_config::{Config, IgnoreMatcher};
 use oxisync_db::{MetadataStore, migrate_leveldb_dir};
 use oxisync_fs::find_conflicts;
@@ -71,7 +71,7 @@ fn print_usage() {
          \toxisync ignore-test --ignore-file <.stignore> <rel-path>\n\
          \toxisync conflicts --folder <dir>\n\
          \toxisync doctor [--config <config.xml>]\n\
-         \toxisync serve --config <config.xml> [--cert <cert.pem>] [--gui-addr <addr>] [--gui-assets <dir>]\n\
+         \toxisync serve [--home <dir>] [--config <config.xml>] [--cert <cert.pem>] [--key <key.pem>] [--db <index.sqlite>] [--gui-addr <addr>] [--bep-addr <addr>] [--gui-assets <dir>] [--no-discovery]\n\
          \toxisync gui [--config <config.xml>] [--cert <cert.pem>]\n\
          \toxisync tui [--config <config.xml>] [--cert <cert.pem>]",
         env!("CARGO_PKG_VERSION")
@@ -186,25 +186,53 @@ fn load_config_and_id(args: &[String]) -> Result<(Config, DeviceId), String> {
 }
 
 fn cmd_serve(args: &[String]) -> Result<(), String> {
-    let (cfg, my_id) = load_config_and_id(args)?;
-    let addr_str = flag_value(args, "--gui-addr").unwrap_or_else(|| cfg.gui.address.clone());
-    let bind: SocketAddr = addr_str
-        .parse()
-        .map_err(|e| format!("invalid GUI bind address '{addr_str}': {e}"))?;
-    let mut state = ApiState::new(my_id, cfg, LiveLogBuffer::new(2048));
-    if let Some(assets) = flag_value(args, "--gui-assets") {
-        state = state.with_gui_assets(PathBuf::from(assets));
-    }
-    let app = build_router(state);
+    let config_opt = flag_value(args, "--config").map(PathBuf::from);
+    let home_dir = flag_value(args, "--home")
+        .map(PathBuf::from)
+        .or_else(|| {
+            config_opt
+                .as_ref()
+                .and_then(|p| p.parent())
+                .filter(|p| !p.as_os_str().is_empty())
+                .map(Path::to_path_buf)
+        })
+        .unwrap_or_else(default_home_dir);
+    let config_path = config_opt.unwrap_or_else(|| home_dir.join("config.xml"));
+    let cert_path = flag_value(args, "--cert")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir.join("cert.pem"));
+    let key_path = flag_value(args, "--key")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir.join("key.pem"));
+    let db_path = flag_value(args, "--db")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| home_dir.join("index.sqlite"));
 
-    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
-    rt.block_on(async move {
-        let listener = tokio::net::TcpListener::bind(bind)
-            .await
-            .map_err(|e| e.to_string())?;
-        println!("oxisync listening on http://{bind}");
-        axum::serve(listener, app).await.map_err(|e| e.to_string())
+    daemon::run_daemon(daemon::DaemonOptions {
+        home_dir,
+        config_path,
+        cert_path,
+        key_path,
+        db_path,
+        gui_addr_override: flag_value(args, "--gui-addr"),
+        bep_addr_override: flag_value(args, "--bep-addr"),
+        gui_assets: flag_value(args, "--gui-assets").map(PathBuf::from),
+        disable_discovery: args.iter().any(|a| a == "--no-discovery"),
     })
+}
+
+fn default_home_dir() -> PathBuf {
+    if let Ok(xdg) = std::env::var("XDG_STATE_HOME")
+        && !xdg.is_empty()
+    {
+        return PathBuf::from(xdg).join("oxisync");
+    }
+    if let Ok(home) = std::env::var("HOME")
+        && !home.is_empty()
+    {
+        return PathBuf::from(home).join(".local/state/oxisync");
+    }
+    PathBuf::from(".")
 }
 
 #[cfg(feature = "gui-native")]

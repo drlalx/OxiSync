@@ -203,3 +203,70 @@ fn nat_codecs_and_connection_roles() {
         (IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7)), 22000)
     );
 }
+
+#[tokio::test]
+async fn generated_self_signed_identities_complete_mtls_bep_handshake() {
+    let (_ca, _ka, id_a) = TlsIdentity::generate_self_signed("syncthing").unwrap();
+    let (_cb, _kb, id_b) = TlsIdentity::generate_self_signed("syncthing").unwrap();
+    assert_ne!(id_a.device_id, id_b.device_id);
+
+    let bind: SocketAddr = "127.0.0.1:0".parse().unwrap();
+    let listener = BepTcpListener::bind(bind, &id_a, Some(vec![id_b.device_id]))
+        .await
+        .unwrap();
+    let addr = listener.local_addr().unwrap();
+
+    let server_task = tokio::spawn(async move {
+        let (peer, mut conn) = listener.accept().await.unwrap();
+        let hello = conn.recv_hello().await.unwrap();
+        conn.send_hello(&Hello {
+            device_name: "gen-server".to_owned(),
+            client_name: "oxisync".to_owned(),
+            client_version: "v0.1.0".to_owned(),
+        })
+        .await
+        .unwrap();
+        (peer, hello)
+    });
+
+    let mut client = connect_tcp(addr, id_a.device_id, &id_b).await.unwrap();
+    client
+        .send_hello(&Hello {
+            device_name: "gen-client".to_owned(),
+            client_name: "oxisync".to_owned(),
+            client_version: "v0.1.0".to_owned(),
+        })
+        .await
+        .unwrap();
+    let s_hello = client.recv_hello().await.unwrap();
+    assert_eq!(s_hello.device_name, "gen-server");
+
+    let (seen_peer, c_hello) = server_task.await.unwrap();
+    assert_eq!(seen_peer, id_b.device_id);
+    assert_eq!(c_hello.device_name, "gen-client");
+}
+
+#[test]
+fn load_or_generate_persists_identity_and_matches_syncthing_cli() {
+    let base = std::env::temp_dir().join(format!("oxisync-certgen-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    let cert_path = base.join("cert.pem");
+    let key_path = base.join("key.pem");
+
+    let first = TlsIdentity::load_or_generate(&cert_path, &key_path).unwrap();
+    let second = TlsIdentity::load_or_generate(&cert_path, &key_path).unwrap();
+    assert_eq!(first.device_id, second.device_id);
+
+    if let Ok(out) = Command::new("syncthing")
+        .args(["--home"])
+        .arg(&base)
+        .arg("--device-id")
+        .output()
+        && out.status.success()
+    {
+        let go_id = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+        assert_eq!(go_id, first.device_id.to_canonical_string());
+    }
+
+    let _ = std::fs::remove_dir_all(&base);
+}
