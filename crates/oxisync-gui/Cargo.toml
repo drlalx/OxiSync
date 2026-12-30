@@ -10,3 +10,17 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+default = []
+# Native desktop windowing and wgpu renderer (T81, ADR-0012).
+native = ["dep:eframe"]
+
+[dependencies]
+egui = { version = "0.37", default-features = false }
+egui-elegance = { version = "0.21", default-features = false }
+eframe = { version = "0.37", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"], optional = true }
+oxisync-config = { path = "../oxisync-config" }
+oxisync-identity = { path = "../oxisync-identity" }
+oxisync-log = { path = "../oxisync-log" }
+oxisync-tray = { path = "../oxisync-tray" }

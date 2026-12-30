@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-tray"
-description = "Desktop tray wrapper with embedded OS WebView and SyncTrayzor-compatible features."
+description = "Desktop tray controller with SyncTrayzor-compatible features (metered pause, notifications, conflict diff, autostart, portable mode, memory telemetry)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,7 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Zero new third-party dependencies (reuses internal crates only).
+oxisync-log = { path = "../oxisync-log" }

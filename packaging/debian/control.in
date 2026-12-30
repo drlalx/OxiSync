@@ -1,0 +1,12 @@
+Package: oxisync
+Version: __VERSION__
+Section: net
+Priority: optional
+Architecture: __ARCH__
+Depends: __DEPENDS__
+Maintainer: Alexander Drichel <alexander@drichel.dev>
+Homepage: https://github.com/drlalx/OxiSync
+Description: Syncthing-compatible peer-to-peer file synchronization in Rust
+ OxiSync is a 100% BEP-compatible, low-footprint Syncthing alternative written
+ in Rust (MPL-2.0) with SQLite index, read-only LevelDB migrator, REST API,
+ Web UI, TUI, and optional native egui GUI.

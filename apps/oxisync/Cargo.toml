@@ -11,13 +11,19 @@ readme.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = []
+gui-native = ["dep:oxisync-gui", "dep:oxisync-tray", "oxisync-gui/native"]
+
 [dependencies]
 oxisync-api = { path = "../../crates/oxisync-api" }
 oxisync-config = { path = "../../crates/oxisync-config" }
 oxisync-db = { path = "../../crates/oxisync-db" }
 oxisync-fs = { path = "../../crates/oxisync-fs" }
+oxisync-gui = { path = "../../crates/oxisync-gui", optional = true }
 oxisync-identity = { path = "../../crates/oxisync-identity" }
 oxisync-log = { path = "../../crates/oxisync-log" }
+oxisync-tray = { path = "../../crates/oxisync-tray", optional = true }
 oxisync-tui = { path = "../../crates/oxisync-tui" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "net"] }

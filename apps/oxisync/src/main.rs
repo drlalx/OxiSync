@@ -54,6 +54,7 @@ fn run(args: &[String]) -> Result<(), String> {
         "conflicts" => cmd_conflicts(rest),
         "doctor" => cmd_doctor(rest),
         "serve" => cmd_serve(rest),
+        "gui" => cmd_gui(rest),
         "tui" => cmd_tui(rest),
         other => Err(format!("unknown subcommand '{other}' (run `oxisync help`)")),
     }
@@ -71,6 +72,7 @@ fn print_usage() {
          \toxisync conflicts --folder <dir>\n\
          \toxisync doctor [--config <config.xml>]\n\
          \toxisync serve --config <config.xml> [--cert <cert.pem>] [--gui-addr <addr>] [--gui-assets <dir>]\n\
+         \toxisync gui [--config <config.xml>] [--cert <cert.pem>]\n\
          \toxisync tui [--config <config.xml>] [--cert <cert.pem>]",
         env!("CARGO_PKG_VERSION")
     );
@@ -203,6 +205,19 @@ fn cmd_serve(args: &[String]) -> Result<(), String> {
         println!("oxisync listening on http://{bind}");
         axum::serve(listener, app).await.map_err(|e| e.to_string())
     })
+}
+
+#[cfg(feature = "gui-native")]
+fn cmd_gui(args: &[String]) -> Result<(), String> {
+    let (cfg, my_id) = load_config_and_id(args)?;
+    let tray = oxisync_tray::TrayController::new(oxisync_tray::TrayConfig::default());
+    let app = oxisync_gui::OxiSyncGuiApp::new(my_id, cfg, LiveLogBuffer::new(2048), tray);
+    oxisync_gui::run_native_gui(app)
+}
+
+#[cfg(not(feature = "gui-native"))]
+fn cmd_gui(_args: &[String]) -> Result<(), String> {
+    Err("native egui GUI not enabled in this build (rebuild with --features gui-native)".to_owned())
 }
 
 fn cmd_tui(args: &[String]) -> Result<(), String> {

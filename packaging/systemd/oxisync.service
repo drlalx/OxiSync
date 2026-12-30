@@ -1,0 +1,17 @@
+[Unit]
+Description=OxiSync - Syncthing-compatible file synchronization
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/oxisync serve --config %h/.config/syncthing/config.xml --cert %h/.config/syncthing/cert.pem
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=false
+
+[Install]
+WantedBy=default.target

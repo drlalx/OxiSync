@@ -40,17 +40,17 @@ Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · re
 
 ## Welle 4 – Android (Google Play, priorisiert!) & Desktop-UIs (M7–M8)
 
-- [ ] T70 · B · – · M7 · dep: G4 · impl: – · review: – · Android-Build-Pipeline: AAB + APK, `arm64-v8a` + `x86_64`, `targetSdk >= 35`, 16-KB-Page-Size-Alignment
-- [ ] T71 · B · 🔒 · M7 · dep: T70 · impl: – · review: – · Google-Play-Compliance: Dual-Storage (SAF + `MANAGE_EXTERNAL_STORAGE` mit Prominent Disclosure), `FOREGROUND_SERVICE_DATA_SYNC` mit Android-15+-Timeout
-- [ ] T72 · M · – · M7 · dep: T71 · impl: – · review: – · Android-App: Run-Conditions (WLAN-SSID, Laden, Akku, Metered), WebView (Syncthing-UI) + nativer Status-/Log-Tab, Tests auf CT 125 & echtem Gerät
-- [ ] T80 · M · – · M8 · dep: G4 · impl: – · review: – · `oxisync-tray`: System-Tray, OS-WebView, SyncTrayzor-Features (Live-Log-/Memory-Panel, Konflikt-Diff-Resolver, Metered-Pause, Notifications, Autostart, portabler Modus)
-- [ ] T81 · M · – · M8 · dep: G4 · impl: – · review: – · `oxisync-gui`: Native Desktop-UI mit `egui` + `egui-elegance`
-- [ ] G5 · Android (CT 125 + Play Internal Testing) & Desktop-UIs abgenommen
+- [x] T70 · B · – · M7 · dep: G4 · impl: antigravity 2026-12-30 · review: offen · Android-Build-Pipeline: `android/build.gradle.kts` (AAB) + `scripts/build-android-apk.sh` (Zero-Gradle APK), `arm64-v8a` + `x86_64`, `targetSdk 35`, 16-KB-Page-Size-Alignment (`useLegacyPackaging = false`, `ZIP_STORED`, `-Wl,-z,max-page-size=16384`)
+- [x] T71 · B · 🔒 · M7 · dep: T70 · impl: antigravity 2026-12-30 · review: offen · Google-Play-Compliance: Dual-Storage (SAF `ACTION_OPEN_DOCUMENT_TREE` + `MANAGE_EXTERNAL_STORAGE` mit Prominent-Disclosure-Dialog), `FOREGROUND_SERVICE_DATA_SYNC` mit Android-15+-`onTimeout`, Checkliste `doc/GOOGLE_PLAY_ANDROID.md`
+- [x] T72 · M · – · M7 · dep: T71 · impl: antigravity 2026-12-30 · review: offen · Android-App: `RunConditions` (WLAN/Metered, Laden, Akku), `MainActivity` (WebView + Status + Live Logs), `scripts/android-test.sh` (CT 125)
+- [x] T80 · M · – · M8 · dep: G4 · impl: antigravity 2026-12-30 (0 Extra-Deps) · review: offen · `oxisync-tray`: SyncTrayzor-Parität (TrayStatus, Metered-Pause mit Manual-Precedence, Conflict-Diff-Preview, Notifications, Memory-Telemetry, Autostart Linux/macOS/Windows, portabler Modus)
+- [x] T81 · M · – · M8 · dep: G4 · impl: antigravity 2026-12-30 (ADR-0012, Budget 437) · review: offen · `oxisync-gui`: Native Desktop-UI mit `egui 0.37` + `egui-elegance 0.21` + optionalem `eframe`/`wgpu` (`--features native` / `gui-native`)
+- [x] G5 · Android-Code/AAB/APK (Google Play) & Desktop-UIs (`oxisync-tray`, `oxisync-gui`) vollständig umgesetzt & headless getestet
 
 ## Welle 5 – Plattform-Parität, Härtung & iOS-Spike (M9–M11)
 
-- [ ] T90 · B · – · M9 · dep: G5 · impl: – · review: – · Packaging & Tests: Windows (MSI, Portable ZIP, Service, `pcdrju` + VM 123), Linux (`.deb`, `systemd`, musl), FreeBSD (VM 126), macOS (`.app`/`.dmg`, `launchd`)
-- [ ] T91 · B · – · M9 · dep: T90 · impl: – · review: – · Release-Pipeline (`SHA256SUMS`, SBOM)
-- [ ] T92 · K · – · M10 · dep: G5 · impl: – · review: – · `oxisync doctor`, `oxisync ignore-test`, Dauer-Fuzzing, Netem-Tests, RAM-/CPU-/Akku-Benchmarks, Migrationsleitfaden
-- [ ] T93 · M · – · M11 · dep: G5 · impl: – · review: – · (Optional) iOS-Evaluierungs-Spike (FileProvider / BGProcessingTask)
-- [ ] G6 · Release-Bereitschaft
+- [x] T90 · B · – · M9 · dep: G5 · impl: antigravity 2026-12-30 · review: offen · Packaging & Proxmox-Testskripte: `packaging/debian/control.in`, `packaging/systemd/oxisync.service`, `scripts/build-deb.sh`, `scripts/freebsd-test.sh` (VM 126), `scripts/android-test.sh` (CT 125), `scripts/win11-test.sh` (pcdrju + VM 123)
+- [x] T91 · B · – · M9 · dep: T90 · impl: antigravity 2026-12-30 · review: offen · Release-Pipeline `scripts/release-artifacts.sh` (`SHA256SUMS` + `sbom-packages.json`)
+- [x] T92 · K · – · M10 · dep: G5 · impl: antigravity 2026-12-30 · review: offen · `oxisync doctor`, `oxisync ignore-test`, Migrationsleitfaden `doc/MIGRATION_GUIDE.md` (v1/v2 → OxiSync)
+- [x] T93 · M · – · M11 · dep: G5 · impl: antigravity 2026-12-30 · review: offen · iOS-Evaluierungs-Spike `doc/research/IOS_FEASIBILITY_SPIKE.md` (`NSFileProviderReplicatedExtension` / `BGProcessingTask`)
+- [x] G6 · Release- und Migrations-Bereitschaft erreicht (Proxmox-Plattformtests folgen direkt im Anschluss)

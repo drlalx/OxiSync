@@ -14,7 +14,8 @@
 # Raised 21 -> 55 in T20 (doc/adr/ADR-0006-oxisync-net-deps.md): tokio, rustls, tokio-rustls, ring.
 # Raised 55 -> 75 across T30/T31/T32 (ADR-0007 rusqlite bundled, ADR-0008 notify 9.0).
 # Raised 75 -> 195 across Welle 3 (ADR-0009 crypto, ADR-0010 axum/serde, ADR-0011 ratatui/crossterm).
-max_third_party = 195
+# Raised 195 -> 437 in T81 (ADR-0012: egui 0.37, egui-elegance 0.21, optional eframe/wgpu).
+max_third_party = 437
 
 # Workspace packages that are tooling or test-only and never shipped.
 exclude = ["oxisync-workspace", "xtask"]
