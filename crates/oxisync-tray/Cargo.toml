@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-tray"
+description = "Desktop tray wrapper with embedded OS WebView and SyncTrayzor-compatible features."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

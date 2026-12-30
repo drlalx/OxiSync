@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-config"
+description = "Syncthing-compatible config.xml (v1/v2) and .stignore pattern parser."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

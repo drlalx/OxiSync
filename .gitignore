@@ -1,0 +1,10 @@
+/target
+/dist
+/android/build
+*.tmp
+.DS_Store
+/fuzz/target
+/fuzz/artifacts
+/mutants.out*
+*.profraw
+lcov.info

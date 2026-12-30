@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-identity"
+description = "X.509 certificate handling, 56-character Syncthing device IDs, and QR encoding."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

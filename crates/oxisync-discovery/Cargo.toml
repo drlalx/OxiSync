@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-discovery"
+description = "Local LAN discovery (UDP/IPv6 multicast) and global HTTPS discovery client."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

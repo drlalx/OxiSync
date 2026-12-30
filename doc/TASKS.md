@@ -1,0 +1,56 @@
+# OxiSync – Aufgaben-Board
+
+Regeln: `doc/DEVELOPMENT_PLAN.md` · QA: `doc/QA.md` · ADR: `doc/adr/`
+
+Abschluss `[x]` nur mit QA-Stufe: neuer Code ≥ Q1, 🔒-Tasks ≥ Q2 (QA-IDs im PR).
+
+Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · review: … · Beschreibung`
+
+## Welle 0 – Bootstrap & Architektur (M0)
+
+- [x] T00 · K · – · M0 · dep: – · impl: antigravity 2026-12-30 · review: offen · Git-Repo (Gitea + GitHub Remotes), Workspace (Edition 2024, MSRV 1.95, MPL-2.0), Lints, `deny.toml`, Lizenz-/Budget-/Policy-/QA-Tests, `xtask`, CI-Workflow, Master-Plan & ADR-0001
+
+## Welle 1 – Identität, Konfiguration, Logging & BEP-Basis (M1)
+
+- [ ] T10 · K · – · M1 · dep: T00 · impl: – · review: – · `oxisync-log`: `log`-Backend, Live-Ringbuffer, Modul-Filter, Rotation, Secret-Redaktion, Memory-/Perf-Telemetry
+- [ ] T11 · K · 🔒 · M1 · dep: T00 · impl: – · review: – · `oxisync-identity`: X.509 `cert.pem`/`key.pem`, 56-Zeichen-Device-ID (SHA-256/Base32/Luhn), Golden-Vector-Tests, QR
+- [ ] T12 · K · – · M1 · dep: T00 · impl: – · review: – · `oxisync-config`: `config.xml` (v1/v2 Roundtrip) & `.stignore`-Parser (`#include`, `(?i)`, `(?d)`, `!`) + Fuzz-Target
+- [ ] T13 · K · 🔒 · M1 · dep: T00 · impl: – · review: – · `oxisync-proto`: BEP v1.0/v2.0 Framing, Protobuf, LZ4, Sans-I/O-State-Machine + Fuzz-Target
+- [ ] G1 · Identität, Konfiguration, Logging & BEP-Wire-Format grün (inkl. Golden-Vectors)
+
+## Welle 2 – Transport, Discovery, DB & Dateisystem (M2–M3)
+
+- [ ] T20 · K · 🔒 · M2 · dep: T11, T13 · impl: – · review: – · `oxisync-net`: TLS 1.3 ALPN `bep/1.0`, Device-ID-Pinning, TCP + QUIC, Relay-Client v1
+- [ ] T21 · M · – · M2 · dep: T20 · impl: – · review: – · `oxisync-discovery`: Local Discovery (UDP 21027 / IPv6 `ff12::8384`) & Global Discovery (HTTPS)
+- [ ] G2 · Interop-Gate 1: OxiSync verbindet sich mit lokalem Go-Syncthing (`Hello` + `ClusterConfig`)
+- [ ] T30 · K · – · M3 · dep: T12 · impl: – · review: – · `oxisync-db`: SQLite-Schema (v2.0), Indizes, Deletion-Retention
+- [ ] T31 · K · 🔒 · M3 · dep: T30 · impl: – · review: – · `oxisync-db`: Read-only **LevelDB-zu-SQLite-Konverter** (`oxisync migrate-db`, Backup/Marker, Validierung)
+- [ ] T32 · M · – · M3 · dep: T12 · impl: – · review: – · `oxisync-fs`: `.stfolder`, atomare Temp-Dateien, SHA-256-Scanner (128 KiB–16 MiB), Watcher, `.stversions`, Konflikte
+
+## Welle 3 – Sync-Engine, Crypto, REST/Web-UI & TUI (M4–M6)
+
+- [ ] T40 · K · – · M4 · dep: G2, T30, T32 · impl: – · review: – · `oxisync-engine`: Vector Clocks, Global State, Puller, `SendReceive`/`SendOnly`/`ReceiveOnly`, Renames, Rate-Limits
+- [ ] G3 · Interop-Gate 2: Vollständiger bidirektionaler Sync OxiSync ↔ Go-Syncthing (Linux + Windows `pcdrju`)
+- [ ] T50 · K · 🔒 · M5 · dep: G3 · impl: – · review: – · `oxisync-crypto`: `ReceiveEncrypted` (AES-SIV + XChaCha20-Poly1305) + `oxisync decrypt`
+- [ ] T51 · K · – · M5 · dep: G3 · impl: – · review: – · Multi-Connection-BEP (v2-Standard) + NAT-Traversal (UPnP-IGD, NAT-PMP, PCP, STUN)
+- [ ] T60 · M · – · M6 · dep: G3 · impl: – · review: – · `oxisync-api`: REST-API (`/rest/*`), `/rest/events` Long-Polling, CSRF/`X-API-Key`, HTTP/HTTPS
+- [ ] T61 · M · – · M6 · dep: T60 · impl: – · review: – · Eingebettete 100 % kompatible Syncthing-Web-UI (MPL-2.0, Port 8384)
+- [ ] T62 · M · – · M6 · dep: T60 · impl: – · review: – · `oxisync-tui`: Ratatui-TUI (Ordner, Peers, Sync-Status, Logs, Diagnose)
+- [ ] G4 · Interop-Gate 3: Syncthing-Web-UI & externe REST-Clients funktionieren gegen `oxisync`
+
+## Welle 4 – Android (Google Play, priorisiert!) & Desktop-UIs (M7–M8)
+
+- [ ] T70 · B · – · M7 · dep: G4 · impl: – · review: – · Android-Build-Pipeline: AAB + APK, `arm64-v8a` + `x86_64`, `targetSdk >= 35`, 16-KB-Page-Size-Alignment
+- [ ] T71 · B · 🔒 · M7 · dep: T70 · impl: – · review: – · Google-Play-Compliance: Dual-Storage (SAF + `MANAGE_EXTERNAL_STORAGE` mit Prominent Disclosure), `FOREGROUND_SERVICE_DATA_SYNC` mit Android-15+-Timeout
+- [ ] T72 · M · – · M7 · dep: T71 · impl: – · review: – · Android-App: Run-Conditions (WLAN-SSID, Laden, Akku, Metered), WebView (Syncthing-UI) + nativer Status-/Log-Tab, Tests auf CT 125 & echtem Gerät
+- [ ] T80 · M · – · M8 · dep: G4 · impl: – · review: – · `oxisync-tray`: System-Tray, OS-WebView, SyncTrayzor-Features (Live-Log-/Memory-Panel, Konflikt-Diff-Resolver, Metered-Pause, Notifications, Autostart, portabler Modus)
+- [ ] T81 · M · – · M8 · dep: G4 · impl: – · review: – · `oxisync-gui`: Native Desktop-UI mit `egui` + `egui-elegance`
+- [ ] G5 · Android (CT 125 + Play Internal Testing) & Desktop-UIs abgenommen
+
+## Welle 5 – Plattform-Parität, Härtung & iOS-Spike (M9–M11)
+
+- [ ] T90 · B · – · M9 · dep: G5 · impl: – · review: – · Packaging & Tests: Windows (MSI, Portable ZIP, Service, `pcdrju` + VM 123), Linux (`.deb`, `systemd`, musl), FreeBSD (VM 126), macOS (`.app`/`.dmg`, `launchd`)
+- [ ] T91 · B · – · M9 · dep: T90 · impl: – · review: – · Release-Pipeline (`SHA256SUMS`, SBOM)
+- [ ] T92 · K · – · M10 · dep: G5 · impl: – · review: – · `oxisync doctor`, `oxisync ignore-test`, Dauer-Fuzzing, Netem-Tests, RAM-/CPU-/Akku-Benchmarks, Migrationsleitfaden
+- [ ] T93 · M · – · M11 · dep: G5 · impl: – · review: – · (Optional) iOS-Evaluierungs-Spike (FileProvider / BGProcessingTask)
+- [ ] G6 · Release-Bereitschaft

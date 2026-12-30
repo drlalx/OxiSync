@@ -1,0 +1,3 @@
+# QA ledger (doc/QA.md §3). Append-only: never delete a unit, record new
+# evidence in qa/evidence/<id>/<fingerprint-prefix>.md and update the fingerprint.
+# Levels: Q0 ungeprüft, Q1 getestet, Q2 QA-gesichert (guarded), Q3 funktionsverifiziert (guarded).

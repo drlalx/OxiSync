@@ -1,0 +1,12 @@
+[package]
+name = "oxisync"
+description = "OxiSync unified binary dispatcher (serve, gui, tray, tui, cli, migrate-db, doctor)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+# Workspace members (see doc/DEVELOPMENT_PLAN.md §3.2 and ADR-0001).
+members = [
+    ".",
+    "xtask",
+    "crates/oxisync-log",
+    "crates/oxisync-identity",
+    "crates/oxisync-config",
+    "crates/oxisync-proto",
+    "crates/oxisync-crypto",
+    "crates/oxisync-db",
+    "crates/oxisync-fs",
+    "crates/oxisync-net",
+    "crates/oxisync-discovery",
+    "crates/oxisync-engine",
+    "crates/oxisync-api",
+    "crates/oxisync-gui",
+    "crates/oxisync-tray",
+    "crates/oxisync-tui",
+    "apps/oxisync",
+]
+exclude = ["fuzz"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# MSRV dictated by egui-elegance 0.18 (doc/DEVELOPMENT_PLAN.md §2).
+rust-version = "1.95"
+authors = ["Alexander Drichel"]
+license = "MPL-2.0"
+readme = "README.md"
+
+[workspace.lints.rust]
+# FFI crates (oxisync-fs, oxisync-tray) may use unsafe with // SAFETY:
+# comments; every other crate root declares #![forbid(unsafe_code)]
+# (enforced by tests/workspace_policy.rs).
+unsafe_code = "deny"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+# No-Panic policy (inherited from OxiDesk standards).
+panic = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic_in_result_fn = "deny"
+unimplemented = "deny"
+todo = "deny"
+unreachable = "deny"
+indexing_slicing = "deny"
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+
+[package]
+name = "oxisync-workspace"
+description = "Workspace root of OxiSync: hosts workspace-wide policy tests, ships no product code."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+# Test-only tooling; excluded from the product dependency budget.
+[dev-dependencies]
+xtask = { path = "xtask" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+
+[profile.release]
+# Performance and small-footprint focus (especially Android and ARM devices).
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev.package."*"]
+# Optimized dependencies, fast-compiling own code.
+opt-level = 3

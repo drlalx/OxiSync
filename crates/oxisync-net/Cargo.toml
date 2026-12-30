@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-net"
+description = "TLS 1.3 peer-pinned transport over TCP and QUIC, relay v1 client, STUN, UPnP-IGD, NAT-PMP, and PCP."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

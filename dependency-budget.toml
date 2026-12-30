@@ -1,0 +1,14 @@
+# Budget for third-party crates in the product dependency graph:
+# normal + build dependencies of all shipped workspace members,
+# all features, all targets (checked by tests/dependency_budget.rs).
+#
+# Raising the budget requires an ADR entry in doc/adr/ naming the new
+# crate(s), their purpose, alternatives and transitive size
+# (doc/DEVELOPMENT_PLAN.md §2.1, rule 7).
+
+[budget]
+# M0 bootstrap starts with zero third-party product dependencies.
+max_third_party = 0
+
+# Workspace packages that are tooling or test-only and never shipped.
+exclude = ["oxisync-workspace", "xtask"]

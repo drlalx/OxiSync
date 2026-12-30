@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-api"
+description = "Syncthing-compatible REST API (/rest/*), event stream (/rest/events), and embedded web UI server."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

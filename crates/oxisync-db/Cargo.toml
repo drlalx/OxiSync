@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-db"
+description = "SQLite metadata index (Syncthing v2.0 compatible) and read-only LevelDB-to-SQLite migrator."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true

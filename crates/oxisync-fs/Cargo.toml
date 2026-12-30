@@ -1,0 +1,12 @@
+[package]
+name = "oxisync-fs"
+description = "Filesystem abstraction, .stfolder markers, SHA-256 block scanner, watcher, versioning, conflicts, and Android SAF adapter."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+readme.workspace = true
+
+[lints]
+workspace = true
