@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-proto"
-description = "Sans-I/O Block Exchange Protocol (BEP v1.0) framing, protobuf messages, and LZ4 compression."
+description = "Sans-I/O Block Exchange Protocol (BEP v1.0/v2.0) framing, protobuf messages, and LZ4 compression."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,7 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Raw LZ4 block compression/decompression for BEP message frames (ADR-0005).
+lz4_flex = { version = "0.11", default-features = false }
