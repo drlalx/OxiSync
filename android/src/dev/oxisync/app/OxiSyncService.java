@@ -52,7 +52,8 @@ public class OxiSyncService extends Service {
         return START_STICKY;
     }
 
-    @Override
+    // Omit @Override so compilation succeeds against android-34 SDKs as well
+    // as android-35; Android 15+ (API 35+) still dispatches this exact callback.
     public void onTimeout(int startId, int fgsType) {
         appendLog("Android 15+ FGS dataSync timeout reached; stopping cleanly.");
         stopNativeEngine();
