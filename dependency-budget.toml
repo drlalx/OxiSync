@@ -8,7 +8,8 @@
 
 [budget]
 # Raised 0 -> 11 in T10 (doc/adr/ADR-0002-oxisync-log-deps.md): log + blake3.
-max_third_party = 11
+# Raised 11 -> 18 in T11 (doc/adr/ADR-0003-oxisync-identity-deps.md): sha2 0.11 + qrcodegen 1.8.
+max_third_party = 18
 
 # Workspace packages that are tooling or test-only and never shipped.
 exclude = ["oxisync-workspace", "xtask"]

@@ -10,3 +10,9 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# SHA-256 digest of DER-encoded peer certificates for Syncthing Device IDs (ADR-0003).
+sha2 = { version = "0.11", default-features = false }
+# Minimal zero-dependency QR code generator for pairing/sharing Device IDs (ADR-0003).
+qrcodegen = { version = "1.8", default-features = false }
