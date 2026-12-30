@@ -44,6 +44,7 @@ mkdir -p /tmp/oxisync-freebsd-src
 tar -m -xf - -C /tmp/oxisync-freebsd-src
 cd /tmp/oxisync-freebsd-src
 export PATH="$HOME/.cargo/bin:$PATH"
+export CARGO_TARGET_DIR="/tmp/oxisync-freebsd-target"
 rustc --version
 cargo --version
 cargo test --locked -p oxisync-log -p oxisync-identity -p oxisync-config -p oxisync-proto -p oxisync-crypto -p oxisync-tray -p oxisync-tui

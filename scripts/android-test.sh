@@ -50,11 +50,16 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android
 export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$NDK_BIN/x86_64-linux-android28-clang"
 export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android28-clang"
 export CC_x86_64_linux_android="$NDK_BIN/x86_64-linux-android28-clang"
+export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
+export AR_x86_64_linux_android="$NDK_BIN/llvm-ar"
+export RANLIB_aarch64_linux_android="$NDK_BIN/llvm-ranlib"
+export RANLIB_x86_64_linux_android="$NDK_BIN/llvm-ranlib"
+export CARGO_TARGET_DIR="/tmp/oxisync-android-target"
 export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
 cargo build --locked --release -p oxisync --target aarch64-linux-android
 cargo build --locked --release -p oxisync --target x86_64-linux-android
 scripts/build-android-apk.sh /tmp/oxisync-android.apk \
-    --arm64 target/aarch64-linux-android/release/oxisync \
-    --x86_64 target/x86_64-linux-android/release/oxisync
+    --arm64 "$CARGO_TARGET_DIR/aarch64-linux-android/release/oxisync" \
+    --x86_64 "$CARGO_TARGET_DIR/x86_64-linux-android/release/oxisync"
 ls -lh /tmp/oxisync-android.apk
 '

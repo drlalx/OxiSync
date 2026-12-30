@@ -53,4 +53,29 @@ Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · re
 - [x] T91 · B · – · M9 · dep: T90 · impl: antigravity 2026-12-30 · review: offen · Release-Pipeline `scripts/release-artifacts.sh` (`SHA256SUMS` + `sbom-packages.json`)
 - [x] T92 · K · – · M10 · dep: G5 · impl: antigravity 2026-12-30 · review: offen · `oxisync doctor`, `oxisync ignore-test`, Migrationsleitfaden `doc/MIGRATION_GUIDE.md` (v1/v2 → OxiSync)
 - [x] T93 · M · – · M11 · dep: G5 · impl: antigravity 2026-12-30 · review: offen · iOS-Evaluierungs-Spike `doc/research/IOS_FEASIBILITY_SPIKE.md` (`NSFileProviderReplicatedExtension` / `BGProcessingTask`)
-- [x] G6 · Release- und Migrations-Bereitschaft erreicht (Proxmox-Plattformtests folgen direkt im Anschluss)
+- [x] G6 · Release- und Migrations-Bereitschaft erreicht (alle Proxmox-Plattformtests unten nachgewiesen)
+
+## Plattform-Testnachweise
+
+Getesteter Stand: Commit `64685af` (baut auf `73f4269` auf; einziger Delta war das Entfernen von `@Override` auf `onTimeout(int, int)` in `android/src/dev/oxisync/app/OxiSyncService.java` für API-34-SDK-Kompatibilität).
+
+- **Linux x86_64 (lokal, `73f4269`):**
+  - `cargo fmt --all -- --check` ok, `cargo clippy --offline --workspace --all-targets --all-features -- -D warnings` 0 Warnungen/Fehler.
+  - `cargo test --offline --workspace --all-targets`: **86/86 Tests grün** (39 Suiten, inkl. Live-Go-Syncthing `v1.27.2` `G2`/`G3` und REST/Web-UI `G4`).
+  - Packaging (`scripts/build-deb.sh` / `scripts/release-artifacts.sh`): `oxisync_0.1.0_amd64.deb` (15 MB), `sbom-packages.json` (44 KB), `SHA256SUMS` (`6feec73c327da761e52365ff0c7f62a277f85cb18894c076a2a3201e6d819fbd`).
+- **Android (Proxmox CT 125 `android-test`, `64685af`, Cross-Compile & APK-Packaging):**
+  - `scripts/android-test.sh` (NDK `27.2.12479018`, `AR_*/RANLIB_*` auf `llvm-ar`/`llvm-ranlib`, `-C link-arg=-Wl,-z,max-page-size=16384`): `oxisync` Release-Binaries für **`aarch64-linux-android`** und **`x86_64-linux-android`** (9m 09s) fehlerfrei kompiliert.
+  - `scripts/build-android-apk.sh`: `javac`, `d8`, `aapt2`, `zipalign` (`build-tools 34.0.0`, Fallback `-f -p 4`, Hinweis: `-P 16` erst ab Build-Tools 35+), `apksigner sign` & `apksigner verify` grün; signiertes APK `/tmp/oxisync-android.apk` (**7.0 MB**).
+  - Hinweis: Nachgewiesen sind Cross-Compilation und APK-Packaging/Signierung; ein Laufzeittest auf Android-Emulator/Gerät steht separat im Google-Play-Check (`doc/GOOGLE_PLAY_ANDROID.md`) aus.
+- **Windows x86_64 MSVC (`64685af`, `pcdrju` Build + VM 123 `win11-test` Runtime):**
+  - `scripts/win11-test.sh` (`cargo 1.99.1`, `pcdrju`): vollständiger Workspace-Build (`cargo test --no-run --locked --workspace --all-targets`) fehlerfrei; Host-Policy-Tests auf `pcdrju`: **4 Suiten, 21/21 passed** (`dependency_budget` 2/2, `license_compliance` 3/3, `qa_guard` 10/10, `workspace_policy` 6/6).
+  - Echte Ausführung in **Proxmox VM 123 (`WIN11-TEST.fritz.box`, Windows 11 Pro Build 26300)**: **35 Test-Executables, 65/65 passed** (`0 of 35 failed`, u. a. `api_tests` `interop_gate_3`, `cli_tests`, `config_tests`, `crypto_tests`, `db_tests`, `discovery_tests`, `engine_tests`, `fs_tests`, `net_tests`, `proto_tests`, `tray_tests`, `tui_tests`, `xtask`).
+  - Gesamt Windows: **39 Suiten, 86/86 Tests grün**.
+  - Hinweis: `WIN11-TEST` erhielt per DHCP `192.168.178.164` / IPv6 `WIN11-TEST.fritz.box`, während in `~/.ssh/config` noch die frühere IP `192.168.178.178` (jetzt `android-test`) steht; `scripts/win11-test.sh` löst `WIN11_HOST` bzw. `WIN11-TEST.fritz.box` deshalb dynamisch auf.
+- **FreeBSD 14.5 amd64 (Proxmox VM 126 `freebsd-test`, `64685af`, nativ):**
+  - `scripts/freebsd-test.sh` (`rustc 1.98.1` / `cargo 1.98.1`, `--locked`): **7 Crates, 32/32 Tests grün** (`config_tests` 6/6, `crypto_tests` 3/3, `identity_tests` 7/7, `log_tests` 7/7, `proto_tests` 5/5, `tray_tests` 3/3, `tui_tests` 1/1; 0 failed, Doc-Tests grün).
+- **Offene manuelle Nacharbeiten:**
+  - Google-Play-Console-Einreichung (Upload-Key, AAB mit Build-Tools 35+ `-P 16`, Prominent-Disclosure-Video, Data-Safety-Formular) gemäß `doc/GOOGLE_PLAY_ANDROID.md`.
+  - `cargo deny check advisories licenses bans sources` mit Online-Advisory-DB.
+  - Optionaler Live-Migrationstest (`oxisync migrate-db`) auf realer `index-v0.14.0.db`.
+  - Optional: Eintrag `Host win11-test` in `~/.ssh/config` auf `WIN11-TEST.fritz.box` aktualisieren.
