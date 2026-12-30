@@ -10,3 +10,9 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Minimal streaming XML reader/writer for Syncthing config.xml (ADR-0004).
+quick-xml = { version = "0.42", default-features = false }
+# Device ID validation inside config.xml.
+oxisync-identity = { path = "../oxisync-identity" }
