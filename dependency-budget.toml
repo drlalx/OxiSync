@@ -11,7 +11,9 @@
 # Raised 11 -> 18 in T11 (doc/adr/ADR-0003-oxisync-identity-deps.md): sha2 0.11 + qrcodegen 1.8.
 # Raised 18 -> 20 in T12 (doc/adr/ADR-0004-oxisync-config-deps.md): quick-xml 0.42 + memchr.
 # Raised 20 -> 21 in T13 (doc/adr/ADR-0005-oxisync-proto-deps.md): lz4_flex 0.11.
-max_third_party = 21
+# Raised 21 -> 55 in T20 (doc/adr/ADR-0006-oxisync-net-deps.md): tokio, rustls, tokio-rustls, ring.
+# Raised 55 -> 75 across T30/T31/T32 (ADR-0007 rusqlite bundled, ADR-0008 notify 9.0).
+max_third_party = 75
 
 # Workspace packages that are tooling or test-only and never shipped.
 exclude = ["oxisync-workspace", "xtask"]

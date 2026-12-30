@@ -10,3 +10,9 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Bundled SQLite metadata index matching Syncthing v2.0 architecture (ADR-0007).
+rusqlite = { version = "0.43", default-features = false, features = ["bundled"] }
+oxisync-identity = { path = "../oxisync-identity" }
+oxisync-proto = { path = "../oxisync-proto" }

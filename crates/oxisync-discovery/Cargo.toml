@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-discovery"
-description = "Local LAN discovery (UDP/IPv6 multicast) and global HTTPS discovery client."
+description = "Local LAN discovery (UDP 21027 / IPv6 ff12::8384) and global HTTPS discovery codec."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,12 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Reuses already-budgeted crates only (zero new third-party dependencies).
+oxisync-identity = { path = "../oxisync-identity" }
+oxisync-proto = { path = "../oxisync-proto" }
+tokio = { version = "1", default-features = false, features = ["net", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["rt", "macros", "net", "time"] }

@@ -20,12 +20,12 @@ Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · re
 
 ## Welle 2 – Transport, Discovery, DB & Dateisystem (M2–M3)
 
-- [ ] T20 · K · 🔒 · M2 · dep: T11, T13 · impl: – · review: – · `oxisync-net`: TLS 1.3 ALPN `bep/1.0`, Device-ID-Pinning, TCP + QUIC, Relay-Client v1
-- [ ] T21 · M · – · M2 · dep: T20 · impl: – · review: – · `oxisync-discovery`: Local Discovery (UDP 21027 / IPv6 `ff12::8384`) & Global Discovery (HTTPS)
-- [ ] G2 · Interop-Gate 1: OxiSync verbindet sich mit lokalem Go-Syncthing (`Hello` + `ClusterConfig`)
-- [ ] T30 · K · – · M3 · dep: T12 · impl: – · review: – · `oxisync-db`: SQLite-Schema (v2.0), Indizes, Deletion-Retention
-- [ ] T31 · K · 🔒 · M3 · dep: T30 · impl: – · review: – · `oxisync-db`: Read-only **LevelDB-zu-SQLite-Konverter** (`oxisync migrate-db`, Backup/Marker, Validierung)
-- [ ] T32 · M · – · M3 · dep: T12 · impl: – · review: – · `oxisync-fs`: `.stfolder`, atomare Temp-Dateien, SHA-256-Scanner (128 KiB–16 MiB), Watcher, `.stversions`, Konflikte
+- [x] T20 · K · 🔒 · M2 · dep: T11, T13 · impl: antigravity 2026-12-30 (ADR-0006, Budget 55) · review: offen · `oxisync-net`: mTLS ALPN `bep/1.0`, Device-ID-Pinning (`rustls`/`ring`), TCP-BEP & Relay-v1-Codec
+- [x] T21 · M · – · M2 · dep: T20 · impl: antigravity 2026-12-30 (0 Extra-Deps) · review: offen · `oxisync-discovery`: Local Discovery v4 (UDP 21027 / `0x2EA7D90B`, TTL-Cache, Restart-Erkennung) & Global Discovery v3 Codec
+- [x] G2 · Interop-Gate 1: `oxisync-net` verbindet sich erfolgreich mit lokalem Go-Syncthing (`v1.27.2`, mTLS `bep/1.0`, `Hello` + `ClusterConfig` → `Active`)
+- [x] T30 · K · – · M3 · dep: T12 · impl: antigravity 2026-12-30 (ADR-0007) · review: offen · `oxisync-db`: SQLite-Schema (WAL, v2.0), Indizes, Global-Versions, Deletion-Retention
+- [x] T31 · K · 🔒 · M3 · dep: T30 · impl: antigravity 2026-12-30 (ADR-0007) · review: offen · `oxisync-db`: Read-only **LevelDB-zu-SQLite-Konverter** (SSTable + WAL + Snappy, `.migrated`-Marker)
+- [x] T32 · M · – · M3 · dep: T12 · impl: antigravity 2026-12-30 (ADR-0008, Budget 75) · review: offen · `oxisync-fs`: `.stfolder`, atomare Temp-Dateien, SHA-256-Scanner (128 KiB–16 MiB), `notify`-Watcher, `.stversions` (`Trashcan`/`Simple`/`Staggered`), Konfliktauflösung
 
 ## Welle 3 – Sync-Engine, Crypto, REST/Web-UI & TUI (M4–M6)
 
