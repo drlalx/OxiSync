@@ -76,6 +76,15 @@ Getesteter Stand: Commit `64685af` (baut auf `73f4269` auf; einziger Delta war d
   - `scripts/freebsd-test.sh` (`rustc 1.98.1` / `cargo 1.98.1`, `--locked`): **7 Crates, 32/32 Tests grün** (`config_tests` 6/6, `crypto_tests` 3/3, `identity_tests` 7/7, `log_tests` 7/7, `proto_tests` 5/5, `tray_tests` 3/3, `tui_tests` 1/1; 0 failed, Doc-Tests grün).
 - **Offene manuelle Nacharbeiten:**
   - Google-Play-Console-Einreichung (Upload-Key, AAB mit Build-Tools 35+ `-P 16`, Prominent-Disclosure-Video, Data-Safety-Formular) gemäß `doc/GOOGLE_PLAY_ANDROID.md`.
-  - `cargo deny check advisories licenses bans sources` mit Online-Advisory-DB.
   - Optionaler Live-Migrationstest (`oxisync migrate-db`) auf realer `index-v0.14.0.db`.
   - Optional: Eintrag `Host win11-test` in `~/.ssh/config` auf `WIN11-TEST.fritz.box` aktualisieren.
+
+## Live-Daemon-, Web-UI-, Android- & Compliance-Abschluss (`1821ce4`)
+
+- **Selbstsignierte X.509v3-Zertifikate (`oxisync-net/src/certgen.rs`):** ECDSA P-256 via `ring` (0 neue Abhängigkeiten); `oxisync-net` **6/6 Tests grün** inkl. mTLS-Loopback-Handshake und Abgleich mit `syncthing --device-id`.
+- **Vollständiger Live-Sync-Daemon (`oxisync serve`):** `apps/oxisync/src/daemon.rs` verdrahtet REST/Web-UI, mTLS-BEP-Listener, automatischen Peer-Dialer, Local Discovery v4, SQLite-Index (`MetadataStore`), Scanner & `notify`-Watcher. End-to-End-Tests in `apps/oxisync/tests/daemon_tests.rs`:
+  - `serve_daemon_syncs_files_between_two_oxisync_nodes` grün (zwei reale `oxisync serve`-Prozesse mit auto-generierten Zertifikaten + Live-`/rest/system/status` & `/rest/db/status`).
+  - `serve_daemon_syncs_with_live_go_syncthing_if_installed` grün (echtes Go-Syncthing `v1.27.2` → `oxisync serve`).
+- **REST-API & Web-UI (`oxisync-api`):** `/rest/noauth/health`, statisches `--gui-assets`-Serving (Traversal-geschützt), `config.xml`-Persistenz, Folder/Device-CRUD, `/rest/db/ignores`, `/rest/system/{pause,resume,error,discovery,paths,upgrade}`, Live-`RuntimeSnapshot`, interaktive Web-UI sowie Hilfsskript `scripts/fetch-syncthing-gui.sh`.
+- **Lokale Gesamtprüfung (`1821ce4`):** `cargo fmt`, `cargo clippy --offline --workspace --all-targets --all-features -- -D warnings` (0 Befunde), `cargo test --offline --workspace --all-targets` (**91/91 passed, 40 Suiten, 19.44 s**), `cargo deny check advisories licenses bans sources` (**`advisories ok, bans ok, licenses ok, sources ok`**), `max_third_party` unverändert `437`.
+- **Android APK mit Live-Daemon (Proxmox CT 125, `1821ce4`):** `scripts/android-test.sh HEAD` (Exit 0, 21m 47s) — `ring`, `rustls`, `oxisync-net`, `oxisync-engine` und der vollständige Live-Daemon + aktualisierte `OxiSyncService.java` (`--home`, `RunConditions`-Monitor) / `MainActivity.java` (`SharedPreferences`, Health-Poll) für **`aarch64-linux-android`** und **`x86_64-linux-android`** gebaut und als signiertes APK `/tmp/oxisync-android.apk` (**11 MB**, `apksigner verify` ok) paketiert.
