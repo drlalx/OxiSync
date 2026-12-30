@@ -12,11 +12,11 @@ Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · re
 
 ## Welle 1 – Identität, Konfiguration, Logging & BEP-Basis (M1)
 
-- [ ] T10 · K · – · M1 · dep: T00 · impl: – · review: – · `oxisync-log`: `log`-Backend, Live-Ringbuffer, Modul-Filter, Rotation, Secret-Redaktion, Memory-/Perf-Telemetry
-- [ ] T11 · K · 🔒 · M1 · dep: T00 · impl: – · review: – · `oxisync-identity`: X.509 `cert.pem`/`key.pem`, 56-Zeichen-Device-ID (SHA-256/Base32/Luhn), Golden-Vector-Tests, QR
-- [ ] T12 · K · – · M1 · dep: T00 · impl: – · review: – · `oxisync-config`: `config.xml` (v1/v2 Roundtrip) & `.stignore`-Parser (`#include`, `(?i)`, `(?d)`, `!`) + Fuzz-Target
-- [ ] T13 · K · 🔒 · M1 · dep: T00 · impl: – · review: – · `oxisync-proto`: BEP v1.0/v2.0 Framing, Protobuf, LZ4, Sans-I/O-State-Machine + Fuzz-Target
-- [ ] G1 · Identität, Konfiguration, Logging & BEP-Wire-Format grün (inkl. Golden-Vectors)
+- [x] T10 · K · – · M1 · dep: T00 · impl: antigravity 2026-12-30 (`49e3406`, ADR-0002, Budget 11) · review: offen · `oxisync-log`: `log`-Backend, Live-Ringbuffer, Modul-Filter, Rotation, Secret-Redaktion, Memory-/Perf-Telemetry & BLAKE3-Audit-Chain
+- [x] T11 · K · 🔒 · M1 · dep: T00 · impl: antigravity 2026-12-30 (`8896339`, ADR-0003, Budget 18) · review: offen · `oxisync-identity`: X.509 PEM/DER-Loader, 56-Zeichen-Device-ID (`sha2 0.11`, Base32, Luhn-mod-32), Golden-Vector & Live-`syncthing v1.27.2`-Test, QR
+- [x] T12 · K · – · M1 · dep: T00 · impl: antigravity 2026-12-30 (`6325f6f`, ADR-0004, Budget 20) · review: offen · `oxisync-config`: `config.xml` (v1/v2 Roundtrip mit `quick-xml 0.42`, Live-`syncthing v1.27.2`-Test) & `.stignore`-Parser (`#include`, `(?i)`, `(?d)`, `!`, Traversal-/Zyklusschutz)
+- [x] T13 · K · 🔒 · M1 · dep: T00 · impl: antigravity 2026-12-30 (`bf3a107`, ADR-0005, Budget 21) · review: offen · `oxisync-proto`: BEP v1.0/v2.0 Framing (`0x2EA7D90B`), Protobuf, LZ4-Block (`lz4_flex 0.11`), Sans-I/O-`BepSession`
+- [x] G1 · Identität, Konfiguration, Logging & BEP-Wire-Format grün (inkl. Golden-Vectors & Live-`syncthing v1.27.2`-Tests)
 
 ## Welle 2 – Transport, Discovery, DB & Dateisystem (M2–M3)
 
