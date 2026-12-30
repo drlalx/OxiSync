@@ -7,8 +7,8 @@
 # (doc/DEVELOPMENT_PLAN.md §2.1, rule 7).
 
 [budget]
-# M0 bootstrap starts with zero third-party product dependencies.
-max_third_party = 0
+# Raised 0 -> 11 in T10 (doc/adr/ADR-0002-oxisync-log-deps.md): log + blake3.
+max_third_party = 11
 
 # Workspace packages that are tooling or test-only and never shipped.
 exclude = ["oxisync-workspace", "xtask"]

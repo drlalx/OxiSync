@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-log"
-description = "Structured logging backend with live ring buffer, module filters, and memory/perf telemetry."
+description = "Structured logging backend with live ring buffer, module filters, rotation, redaction, memory telemetry, and BLAKE3 hash-chained audit log."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,10 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Logging facade used by all OxiSync library crates (ADR-0002).
+log = { version = "0.4", default-features = false, features = ["std"] }
+# Cryptographic hash for tamper-evident audit log chain (ADR-0002).
+# `pure` avoids C/assembly build dependencies (`cc`).
+blake3 = { version = "1.8", default-features = false, features = ["pure"] }
