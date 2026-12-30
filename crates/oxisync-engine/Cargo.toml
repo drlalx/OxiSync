@@ -10,3 +10,17 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Reuses already-budgeted crates only (zero new third-party dependencies).
+oxisync-config = { path = "../oxisync-config" }
+oxisync-db = { path = "../oxisync-db" }
+oxisync-fs = { path = "../oxisync-fs" }
+oxisync-identity = { path = "../oxisync-identity" }
+oxisync-net = { path = "../oxisync-net" }
+oxisync-proto = { path = "../oxisync-proto" }
+sha2 = { version = "0.11", default-features = false }
+tokio = { version = "1", default-features = false, features = ["time", "io-util"] }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "time", "net"] }

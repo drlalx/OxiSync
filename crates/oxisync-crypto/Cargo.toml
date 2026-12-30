@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-crypto"
-description = "Syncthing ReceiveEncrypted filename (AES-SIV) and block (XChaCha20-Poly1305) cryptography."
+description = "Syncthing ReceiveEncrypted filename (AES-256-SIV) and block (XChaCha20-Poly1305) cryptography."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,18 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# XChaCha20-Poly1305 AEAD for Syncthing encrypted file blocks (ADR-0009).
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
+# OS CSPRNG for random 24-byte nonces (ADR-0009).
+getrandom = { version = "0.4", default-features = false }
+# AES-256 primitive for RFC 5297 AES-256-SIV encrypted path segments (ADR-0009).
+aes = { version = "0.9", default-features = false }
+# HKDF-SHA256 per-file key derivation (ADR-0009).
+hkdf = { version = "0.13", default-features = false }
+# Scrypt folder key derivation (ADR-0009).
+scrypt = { version = "0.12", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+# Zeroize key material on drop (ADR-0009).
+zeroize = { version = "1.9", default-features = false, features = ["derive"] }

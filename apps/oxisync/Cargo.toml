@@ -1,6 +1,6 @@
 [package]
 name = "oxisync"
-description = "OxiSync unified binary dispatcher (serve, gui, tray, tui, cli, migrate-db, doctor)."
+description = "OxiSync unified binary dispatcher (serve, tui, device-id, migrate-db, ignore-test, conflicts, doctor)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,14 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+oxisync-api = { path = "../../crates/oxisync-api" }
+oxisync-config = { path = "../../crates/oxisync-config" }
+oxisync-db = { path = "../../crates/oxisync-db" }
+oxisync-fs = { path = "../../crates/oxisync-fs" }
+oxisync-identity = { path = "../../crates/oxisync-identity" }
+oxisync-log = { path = "../../crates/oxisync-log" }
+oxisync-tui = { path = "../../crates/oxisync-tui" }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "net"] }

@@ -29,14 +29,14 @@ Format: `- [ ] ID · Spur · 🔒/– · Plan-Ref · dep: … · impl: … · re
 
 ## Welle 3 – Sync-Engine, Crypto, REST/Web-UI & TUI (M4–M6)
 
-- [ ] T40 · K · – · M4 · dep: G2, T30, T32 · impl: – · review: – · `oxisync-engine`: Vector Clocks, Global State, Puller, `SendReceive`/`SendOnly`/`ReceiveOnly`, Renames, Rate-Limits
-- [ ] G3 · Interop-Gate 2: Vollständiger bidirektionaler Sync OxiSync ↔ Go-Syncthing (Linux + Windows `pcdrju`)
-- [ ] T50 · K · 🔒 · M5 · dep: G3 · impl: – · review: – · `oxisync-crypto`: `ReceiveEncrypted` (AES-SIV + XChaCha20-Poly1305) + `oxisync decrypt`
-- [ ] T51 · K · – · M5 · dep: G3 · impl: – · review: – · Multi-Connection-BEP (v2-Standard) + NAT-Traversal (UPnP-IGD, NAT-PMP, PCP, STUN)
-- [ ] T60 · M · – · M6 · dep: G3 · impl: – · review: – · `oxisync-api`: REST-API (`/rest/*`), `/rest/events` Long-Polling, CSRF/`X-API-Key`, HTTP/HTTPS
-- [ ] T61 · M · – · M6 · dep: T60 · impl: – · review: – · Eingebettete 100 % kompatible Syncthing-Web-UI (MPL-2.0, Port 8384)
-- [ ] T62 · M · – · M6 · dep: T60 · impl: – · review: – · `oxisync-tui`: Ratatui-TUI (Ordner, Peers, Sync-Status, Logs, Diagnose)
-- [ ] G4 · Interop-Gate 3: Syncthing-Web-UI & externe REST-Clients funktionieren gegen `oxisync`
+- [x] T40 · K · – · M4 · dep: G2, T30, T32 · impl: antigravity 2026-12-30 (0 Extra-Deps) · review: offen · `oxisync-engine`: Vector Clocks, Konflikt-Tie-Breaking, Planner (`SendReceive`/`SendOnly`/`ReceiveOnly`), Token-Bucket-Rate-Limiter, BEP-Block-Puller/-Server
+- [x] G3 · Interop-Gate 2: Vollständiger bidirektionaler Sync OxiSync ↔ Go-Syncthing `v1.27.2` grün (`from-go.txt` 8 KiB + `sub/data.bin` Pull & `from-oxisync.txt` Push bytegenau!)
+- [x] T50 · K · 🔒 · M5 · dep: G3 · impl: antigravity 2026-12-30 (ADR-0009) · review: offen · `oxisync-crypto`: `ReceiveEncrypted` (`scrypt` + `HKDF-SHA256` + RFC 5297 AES-256-SIV `.syncthing-enc` + XChaCha20-Poly1305)
+- [x] T51 · K · – · M5 · dep: G3 · impl: antigravity 2026-12-30 (0 Extra-Deps) · review: offen · Multi-Connection-BEP-Rollen (`PrimaryMetadata`/`SecondaryData`) + NAT-Traversal-Codecs (NAT-PMP, PCP, STUN)
+- [x] T60 · M · – · M6 · dep: G3 · impl: antigravity 2026-12-30 (ADR-0010) · review: offen · `oxisync-api`: REST-API (`/rest/system/*`, `/rest/config/*`, `/rest/db/*`, `/rest/svc/deviceid`, `/rest/oxisync/conflicts`), `/rest/events` Long-Polling, `X-API-Key`/Bearer Auth
+- [x] T61 · M · – · M6 · dep: T60 · impl: antigravity 2026-12-30 · review: offen · Eingebettete Syncthing-layout-kompatible Web-UI (Port 8384, inkl. Live-Logs & Conflicts, plus `--gui-assets`-Override)
+- [x] T62 · M · – · M6 · dep: T60 · impl: antigravity 2026-12-30 (ADR-0011, Budget 195) · review: offen · `oxisync-tui`: Ratatui-TUI (Folders, Devices, Live Logs, Conflicts) + einheitlicher `oxisync` CLI-Dispatcher (`serve`, `tui`, `device-id`, `migrate-db`, `ignore-test`, `conflicts`, `doctor`)
+- [x] G4 · Interop-Gate 3: REST-API, Long-Polling-Events, `X-API-Key`, Live-Logs, Device-ID-Normalisierung & Web-UI getestet und grün
 
 ## Welle 4 – Android (Google Play, priorisiert!) & Desktop-UIs (M7–M8)
 

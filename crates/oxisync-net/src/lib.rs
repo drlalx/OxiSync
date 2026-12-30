@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 mod bep_stream;
+pub mod nat;
 mod relay;
 mod tls;
 
@@ -13,6 +14,11 @@ use oxisync_identity::IdentityError;
 use oxisync_proto::ProtoError;
 
 pub use bep_stream::{BepConnection, BepTcpListener, connect_tcp};
+pub use nat::{
+    ConnectionRole, STUN_MAGIC_COOKIE, decode_natpmp_external_ip_response,
+    decode_stun_xor_mapped_ipv4, encode_natpmp_external_ip_request, encode_natpmp_map_request,
+    encode_pcp_map_request, encode_stun_binding_request,
+};
 pub use relay::{
     MAX_RELAY_PAYLOAD, RELAY_MAGIC, RelayMessage, decode_relay_message, encode_relay_message,
 };

@@ -1,6 +1,6 @@
 [package]
 name = "oxisync-api"
-description = "Syncthing-compatible REST API (/rest/*), event stream (/rest/events), and embedded web UI server."
+description = "Syncthing-compatible REST API (`/rest/...`), event stream (`/rest/events`), and embedded web UI server."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,3 +10,17 @@ readme.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+# Minimal HTTP/1.1 REST & Web-UI server (ADR-0010).
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query", "json"] }
+serde = { version = "1.0", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1.0", default-features = false, features = ["std"] }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "sync", "time"] }
+oxisync-config = { path = "../oxisync-config" }
+oxisync-fs = { path = "../oxisync-fs" }
+oxisync-identity = { path = "../oxisync-identity" }
+oxisync-log = { path = "../oxisync-log" }
+
+[dev-dependencies]
+tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "macros", "net", "io-util", "time"] }

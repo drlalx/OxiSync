@@ -162,3 +162,44 @@ async fn loopback_mtls_bep_exchange_and_wrong_id_rejection() {
 
     let _ = std::fs::remove_dir_all(&base);
 }
+
+#[test]
+fn nat_codecs_and_connection_roles() {
+    use oxisync_net::{
+        ConnectionRole, STUN_MAGIC_COOKIE, decode_natpmp_external_ip_response,
+        decode_stun_xor_mapped_ipv4, encode_natpmp_external_ip_request, encode_natpmp_map_request,
+        encode_pcp_map_request, encode_stun_binding_request,
+    };
+    use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+    assert!(!ConnectionRole::PrimaryMetadata.is_secondary());
+    assert!(ConnectionRole::SecondaryData.is_secondary());
+
+    assert_eq!(encode_natpmp_external_ip_request(), [0, 0]);
+    let map = encode_natpmp_map_request(true, 22000, 22000, 3600);
+    assert_eq!(map[1], 2);
+    let ip_resp = [0, 128, 0, 0, 0, 0, 0, 1, 203, 0, 113, 42];
+    assert_eq!(
+        decode_natpmp_external_ip_response(&ip_resp).unwrap(),
+        Ipv4Addr::new(203, 0, 113, 42)
+    );
+
+    let pcp = encode_pcp_map_request(Ipv6Addr::LOCALHOST, [7; 12], 6, 22000, 22000, 3600);
+    assert_eq!(pcp[0], 2);
+    assert_eq!(pcp[1], 1);
+
+    let stun_req = encode_stun_binding_request([9; 12]);
+    assert_eq!(&stun_req[4..8], &STUN_MAGIC_COOKIE.to_be_bytes());
+    let mut stun_resp = vec![0x01, 0x01, 0x00, 0x0C];
+    stun_resp.extend_from_slice(&STUN_MAGIC_COOKIE.to_be_bytes());
+    stun_resp.extend_from_slice(&[9; 12]);
+    stun_resp.extend_from_slice(&[0x00, 0x20, 0x00, 0x08, 0x00, 0x01]);
+    let xport = 22000u16 ^ ((STUN_MAGIC_COOKIE >> 16) as u16);
+    stun_resp.extend_from_slice(&xport.to_be_bytes());
+    let c = STUN_MAGIC_COOKIE.to_be_bytes();
+    stun_resp.extend_from_slice(&[203 ^ c[0], c[1], 113 ^ c[2], 7 ^ c[3]]);
+    assert_eq!(
+        decode_stun_xor_mapped_ipv4(&stun_resp).unwrap(),
+        (IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7)), 22000)
+    );
+}
